@@ -1,3 +1,4 @@
+import NotFound from "../erros/NotFound.js";
 import livros from "../models/Livro.js";
 
 class LivroController {
@@ -23,7 +24,11 @@ class LivroController {
         .populate("autor", "nome")
         .exec();
 
-      res.status(200).send(livroResultados);
+      if (livroResultados !== null) {
+        res.status(200).send(livroResultados);
+      } else {
+        next(new NotFound(`Nenhum livro encontrado com Id:${req.params.id}.`))
+      }
     } catch (erro) {
       next(erro);
     }
@@ -47,9 +52,13 @@ class LivroController {
     try {
       const id = req.params.id;
 
-      await livros.findByIdAndUpdate(id, { $set: req.body });
+      const resultado = await livros.findByIdAndUpdate(id, { $set: req.body });
 
-      res.status(200).send({ message: "Livro atualizado com sucesso" });
+      if (resultado !== null) {
+        res.status(200).send({ message: "Livro atualizado com sucesso" });
+      } else {
+        next(new NotFound(`Nenhum livro encontrado com Id:${req.params.id}.`))
+      }
     } catch (erro) {
       next(erro);
     }
@@ -60,9 +69,13 @@ class LivroController {
     try {
       const id = req.params.id;
 
-      await livros.findByIdAndDelete(id);
+      const resultado = await livros.findByIdAndDelete(id);
 
-      res.status(200).send({ message: "Livro removido com sucesso" });
+      if (resultado !== null) {
+        res.status(200).send({ message: "Livro removido com sucesso" });
+      } else {
+        next(new NotFound(`Nenhum livro encontrado com Id:${req.params.id}.`))
+      }
     } catch (erro) {
       next(erro);
     }

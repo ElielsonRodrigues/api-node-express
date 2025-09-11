@@ -1,15 +1,18 @@
 import mongoose from "mongoose";
+import ErroBase from "../erros/ErroBase.js";
+import BadRequest from "../erros/BadRequest.js";
+import ValidationErro from "../erros/ValidationErro.js";
+import NotFound from "../erros/NotFound.js";
 
 function managerErros(erro, req, res, next) {
     if (erro instanceof mongoose.Error.CastError) {
-        res.status(400).send({ message: "Um ou mas parametros passados estão incorretos." });
+        new BadRequest().sendMessage(res);
     } else if (erro instanceof mongoose.Error.ValidationError) {
-        const mensagensErro = Object.values(erro.errors)
-            .map(erro => erro.message)
-            .join("; ")
-        res.status(400).send({ message: `Os seguintes erros foram encontrados: ${mensagensErro}` });
+        new ValidationErro(erro).sendMessage(res)
+    } else if (erro instanceof NotFound) {
+        erro.sendMessage(res);
     } else {
-        res.status(500).send({ message: "Erro interno do servidor." });
+        new ErroBase().sendMessage(res);
     }
 }
 

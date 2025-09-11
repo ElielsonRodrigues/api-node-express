@@ -1,5 +1,5 @@
 import NotFound from "../erros/NotFound.js";
-import autores from "../models/Autor.js";
+import { autores } from "../models/index.js";
 
 class AutorController {
 
@@ -58,7 +58,7 @@ class AutorController {
   static excluirAutor = async (req, res, next) => {
     try {
       const id = req.params.id;
-      
+
       const resultado = await autores.findByIdAndDelete(id);
 
       if (resultado !== null) {
@@ -66,7 +66,7 @@ class AutorController {
       } else {
         next(new NotFound(`Nenhum autor encontrado com Id:${req.params.id}.`))
       }
-      
+
     } catch (erro) {
       next(erro);
 

@@ -5,19 +5,25 @@ const livroSchema = new mongoose.Schema(
     id: { type: String },
     titulo: {
       type: String,
-      required: [true,"Titulo é obrigatório"]
+      required: [true, "Titulo é obrigatório"]
     },
     autor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'autores',
-      required: [true,"Autor(a) é obrigatorio(a)"]
+      required: [true, "Autor(a) é obrigatorio(a)"]
     },
     editora: {
       type: String,
-      required: [true, "Editora é obrigatório"]
+      required: [true, "Editora é obrigatório"],
+      enum: {
+        values: ["Casa do código", "Alura"],
+        message: "A editora '{VALUE}' não é um valor permitido."
+      }
     },
     numeroPaginas: {
-      type: Number
+      type: Number,
+      min: [10, "O número de páginas deve estar entre 10 e 5000. Valor fornecido: {VALUE}"],
+      max: [5000, "O número de páginas deve estar entre 10 e 5000. Valor fornecido: {VALUE}"]
     }
   }
 );

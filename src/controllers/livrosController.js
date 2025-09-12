@@ -1,5 +1,5 @@
 import NotFound from "../erros/NotFound.js";
-import { livros } from "../models/index.js";
+import { autores, livros } from "../models/index.js";
 
 class LivroController {
 
@@ -83,12 +83,16 @@ class LivroController {
 
   static listarLivroPorFiltro = async (req, res, next) => {
     try {
-      const busca = buildSearchParams(req.query);
-      const livrosResultado = await livros.find(busca);
+      const busca = await buildSearchParams(req.query);
 
-      console.log(busca)
-      res.status(200).send(livrosResultado);
-      
+      if (busca !== null) {
+        const livrosResultado = await livros.
+          find(busca).
+          populate("autor");
+        res.status(200).send(livrosResultado);
+      } else {
+        res.status(200).send([]);
+      }
     } catch (erro) {
       console.log(erro)
       next(erro);
@@ -97,12 +101,10 @@ class LivroController {
 
 }
 
+async function buildSearchParams(params) {
+  const { editora, titulo, minPage, maxPage, nomeAutor } = params
+  let busca = {};
 
-function buildSearchParams(params) {
-  const { editora, titulo, minPage, maxPage } = params
-  const busca = {};
-  
-  console.log(busca)
   /* usando operadores nativos do mongo para filtrar independente
        do texto que vier AAA aaa Aaa
   */
@@ -119,8 +121,16 @@ function buildSearchParams(params) {
   /* l0te = Less Than or Equal = Menor ou igual que */
   if (maxPage) busca.paginas.$lte = parseInt(maxPage);
 
-  console.log(busca)
+  /* Acrestando novo filtro: Realizando filtro por nome do Autor */
+  if (nomeAutor) {
+    const autor = await autores.findOne({ nome: nomeAutor });
 
+    if (autor !== null) {
+      busca.autor = autor._id;
+    } else {
+      busca = null
+    }
+  }
   return busca;
 }
 

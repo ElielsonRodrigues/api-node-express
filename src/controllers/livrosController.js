@@ -83,22 +83,53 @@ class LivroController {
 
   static listarLivroPorFiltro = async (req, res, next) => {
     try {
-      const { editora, titulo } = req.query;
-      const busca = {};
-
-      if (editora) busca.editora = editora;
-      if (titulo) busca.titulo = titulo;
-
-
-      console.log(busca)
-
+      const busca = buildSearchParams(req.query);
       const livrosResultado = await livros.find(busca);
 
+      console.log(busca)
       res.status(200).send(livrosResultado);
+      
     } catch (erro) {
+      console.log(erro)
       next(erro);
     }
   };
+
 }
+
+
+function buildSearchParams(params) {
+  const { editora, titulo, minPage, maxPage } = params
+  const busca = {};
+  
+  console.log(busca)
+  /* usando operadores nativos do mongo para filtrar independente
+       do texto que vier AAA aaa Aaa
+  */
+  if (editora) busca.editora = { $regex: editora, $options: "i" };
+  if (titulo) busca.titulo = { $regex: titulo, $options: "i" };
+
+  if (minPage || maxPage) busca.paginas = {};
+
+  /* usando operadores nativos do mongo para filtrar maior que */
+  /* gte = Greater Than or Equal = Maior ou igual que */
+  if (minPage) busca.paginas.$gte = parseInt(maxPage);
+
+  /* usando operadores nativos do mongo para filtrar menor que */
+  /* l0te = Less Than or Equal = Menor ou igual que */
+  if (maxPage) busca.paginas.$lte = parseInt(maxPage);
+
+  console.log(busca)
+
+  return busca;
+}
+
+
+
+
+
+
+
+
 
 export default LivroController

@@ -1,28 +1,13 @@
 import NotFound from "../erros/NotFound.js";
-import BadRequest from "../erros/BadRequest.js";
 import { autores, livros } from "../models/index.js";
 
 class LivroController {
 
   static listarLivros = async (req, res, next) => {
     try {
-
-      let { limite = 5, pagina = 1 } = req.query;
-
-      limite = parseInt(limite);
-      pagina = parseInt(pagina)
-
-      if (limite > 0 && pagina > 0) {
-        const livrosResultado = await livros.find()
-          .skip((pagina - 1) * limite)
-          .limit(limite)
-          .populate("autor")
-          .exec();
-
-        res.status(200).json(livrosResultado);
-      } else {
-        next(new BadRequest());
-      }
+      const buscaLivros = livros.find()
+      req.resultado = buscaLivros;
+      next();
     } catch (erro) {
       next(erro);
     }
@@ -102,7 +87,10 @@ class LivroController {
         const livrosResultado = await livros.
           find(busca).
           populate("autor");
-        res.status(200).send(livrosResultado);
+        req.resultado = livrosResultado;
+        
+        /* responsavel por acionar o middleaware de paginação */
+        next();
       } else {
         res.status(200).send([]);
       }
@@ -146,13 +134,5 @@ async function buildSearchParams(params) {
   }
   return busca;
 }
-
-
-
-
-
-
-
-
 
 export default LivroController
